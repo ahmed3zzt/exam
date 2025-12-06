@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر الإلكترونيات - نظام الكروت الذكية</title>
+    <style>
+        /* استيراد خط كايرو */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #9b59b6; 
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Cairo'; /* تطبيق خط كايرو */
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        button{
+            font-family: 'Cairo', sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            flex: 0 0 250px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            height: fit-content;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .exp-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: transparent;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: right;
+            font-size: 15px;
+            transition: all 0.2s;
+            color: #555;
+        }
+        .exp-btn:hover { background: #f0f2f5; color: var(--primary); }
+        .exp-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content { flex: 1; }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mode-toggle { display: flex; gap: 10px; }
+        button.action-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-study { background-color: var(--accent); color: white; }
+        .btn-test { background-color: var(--warning); color: white; }
+        .btn-check { background-color: var(--success); color: white; width: 100%; margin-top: 20px; font-size: 18px; padding: 15px;}
+        .action-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Cards Grid System */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border-top: 4px solid var(--accent);
+            display: flex;
+            flex-direction: column;
+        }
+        .card-header {
+            background: #f8f9fa;
+            padding: 12px 20px;
+            font-weight: bold;
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-body {
+            padding: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        /* Style for Lists inside Cards */
+        .card-body ul, .card-body ol {
+            padding-right: 20px;
+            margin-top: 5px;
+            margin-bottom: 0;
+        }
+        .card-body li { margin-bottom: 5px; }
+
+        /* Specific Colors for Cards */
+        .card-goal { border-top-color: #e74c3c; } 
+        .card-tools { border-top-color: #f39c12; }
+        .card-steps { border-top-color: var(--accent); } 
+        .card-notes { border-top-color: var(--info); } 
+
+        /* Test Mode Styling */
+        textarea.test-input {
+            width: 100%;
+            height: 120px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: inherit;
+            resize: vertical;
+            background: #fafafa;
+            box-sizing: border-box; 
+        }
+        textarea.test-input:focus {
+            border-color: var(--accent);
+            background: white;
+            outline: none;
+        }
+
+        .hidden { display: none !important; }
+        
+        /* Feedback Styling */
+        .feedback-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .feedback-good { background: #d4edda; color: #155724; }
+        .feedback-bad { background: #f8d7da; color: #721c24; }
+        .missing-list {
+            font-size: 13px;
+            color: #c0392b;
+            margin-top: 5px;
+            border-top: 1px solid #eee;
+            padding-top: 5px;
+        }
+        
+        /* Image Placeholder */
+        .img-card {
+            grid-column: 1 / -1; 
+            background: #f5f2ea;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            border: 2px dashed #ced4da;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        
+        /* Footer Style */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 15px;
+            color: #000;
+            font-size: 22px;
+            border-top: 1px solid #eee;
+            grid-column: 1 / -1; /* يمتد على عرض الشبكة بالكامل */
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="sidebar">
+        <h3 style="text-align: center; margin-top:0;">قائمة التجارب</h3>
+        <div id="expList"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="controls">
+            <h2 id="expTitle" style="margin:0; font-size: 1.2rem;">اختر تجربة</h2>
+            <div class="mode-toggle">
+                <button class="action-btn btn-study" onclick="setMode('study')">📖 وضع المذاكرة</button>
+                <button class="action-btn btn-test" onclick="setMode('test')">📝 وضع الاختبار</button>
+            </div>
+        </div>
+
+        <div id="contentArea" class="cards-grid">
+            </div>
+        
+        <button id="checkBtn" class="action-btn btn-check hidden" onclick="evaluateAnswers()">تصحيح الإجابة ✅</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="footer">
+        تم صنعه بواسطة أحمد عزت ثابت
+    </div>
+</div>
+
+<script>
+    // ---------------------------------------------------------
+    // قاعدة البيانات 
+    // ---------------------------------------------------------
+    const experiments = [
+        {
+            image:'./1.png',
+            id: 1,
+            title: "1. التوصيل على التوالي",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "فهم كيفية توصيل المكونات الإلكترونية على التوالي وتأثير ذلك على الدائرة.",
+                    keywords: ["فهم", "توصيل", "توالي", "تأثير"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "مصدر جهد (بطارية)", 
+                        "ليد (LED) عدد 2", 
+                        "مقاومة كهربائية عدد 2", 
+                        "لوحة تجارب (Breadboard)", 
+                        "أسلاك توصيل"
+                    ],
+                    keywords: ["مصدر", "بطارية", "ليد", "LED", "مقاومة", "لوحة", "أسلاك"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "قم بتوصيل الطرف **الموجب** للمصدر بالطرف الأول للمقاومة الأولى.",
+                        "صل الطرف الثاني للمقاومة الأولى بالطرف **الموجب (Anode)** لليد الأول.",
+                        "صل الطرف **السالب (Cathode)** لليد الأول بالطرف الأول للمقاومة الثانية.",
+                        "صل الطرف الثاني للمقاومة الثانية بالطرف الموجب لليد الثاني.",
+                        "أخيرًا، صل الطرف **السالب** لليد الثاني بالطرف السالب للمصدر (**GND**) لإغلاق الدائرة."
+                    ],
+                    keywords: ["موجب", "مقاومة", "ليد", "سالب", "أولى", "ثانية", "GND", "Anode", "Cathode"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "في دائرة التوالي، يتم توصيل المكونات **واحداً تلو الآخر**، بحيث يمر **نفس التيار** الكهربائي عبر كل مكون في المسار. الجهد الكلي للمصدر **يتوزع** على المكونات. **ملحوظة:** الطرف الطويل في الليد هو الموجب."
+                }
+            }
+        },
+        {
+            image:'./2.png',
+            id: 2,
+            title: "2. التوصيل على التوازي",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "فهم توصيل المكونات على التوازي وكيفية توزيع التيار في هذا النوع من الدوائر.",
+                    keywords: ["توازي", "توزيع التيار", "فهم"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "مصدر جهد (بطارية)", 
+                        "ليد (LED) عدد 2", 
+                        "مقاومة كهربائية عدد 2", 
+                        "لوحة تجارب", 
+                        "أسلاك"
+                    ],
+                    keywords: ["بطارية", "ليد", "مقاومة", "لوحة"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "قم بتوصيل الأطراف الأولى للمقاومات بـ **نقطة مشتركة** (الموجب).",
+                        "الطرف الثاني لكل مقاومة يذهب لليد الخاص به.",
+                        "قم بتوصيل الأطراف **السالبة** لليدين معاً في **نقطة مشتركة** وتوصيلها بالأرضي (**GND**)."
+                    ],
+                    keywords: ["نقطة مشتركة", "موجب", "سالب", "معا", "GND"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "يتم توصيل أطراف المكونات معاً عند نقاط مشتركة. **الجهد** على كل فرع **متساوي**، بينما **يتجزأ التيار** الكلي. هذا النوع يسمح بتشغيل كل مكون على حدة لو تعطل الآخر."
+                }
+            }
+        },
+        {
+            id: 3,
+            image:'./3.png',
+            title: "3. الترانزستور كمفتاح",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "فهم عمل الترانزستور كمفتاح يتم التحكم فيه إلكترونياً لتشغيل أو إيقاف دائرة.",
+                    keywords: ["ترانزستور", "مفتاح", "تحكم", "تشغيل", "إيقاف"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "ترانزستور (**NPN**)", 
+                        "مقاومة 50k (**للقاعدة**)", 
+                        "مقاومة 1k (**لليد**)", 
+                        "ليد", 
+                        "مفتاح (Switch)", 
+                        "بطارية 10V"
+                    ],
+                    keywords: ["ترانزستور", "NPN", "50k", "1k", "مقاومة", "مفتاح", "10V"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "وصل المشع (**E**) بالأرضي (**GND**).",
+                        "القاعدة (**B**) تتصل بالمقاومة 50k ثم للمفتاح.",
+                        "المجمع (**C**) يتصل بالمقاومة 1k ثم لليد ثم للموجب."
+                    ],
+                    keywords: ["مشع", "E", "أرضي", "قاعدة", "B", "مجمع", "C"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "عند تطبيق **تيار صغير** على **القاعدة**، يسمح الترانزستور بمرور **تيار كبير** بين المجمع والمشع (**ON**). بدون تيار القاعدة لا يمر تيار (**OFF**). الترانزستور يعمل هنا كـ **مضخم تيار** يتحكم في دائرة الليد."
+                }
+            }
+        },
+        {
+            id: 4,
+            image:'./4.png',
+            title: "4. بوابة النفي (NOT Gate)",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "تصميم بوابة NOT التي تعكس حالة المدخل.",
+                    keywords: ["NOT", "عكس", "بوابة", "نفي"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "ترانزستور", 
+                        "مقاومات (50k و 1k)", 
+                        "ليد", 
+                        "مفتاح", 
+                        "بطارية"
+                    ],
+                    keywords: ["ترانزستور", "مقاومات", "ليد"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "توصيل الدائرة بنفس توصيل الترانزستور كمفتاح.",
+                        "يتم أخذ **الخرج** عند طرف **المجمع** (الطرف الذي يضيء عند إطفاء المفتاح)."
+                    ],
+                    keywords: ["توصيل", "جدول", "مدخل", "خرج", "مجمع"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "عندما يكون المفتاح مغلق (**1**)، يعمل الترانزستور و**يسحب التيار للأرضي** فينطفئ الليد (**0**). عند فتح المفتاح (**0**)، لا يعمل الترانزستور و**يمر التيار لليد** فيضيء (**1**). هذه الدائرة هي الأساس لبناء الدوائر المنطقية المعقدة."
+                }
+            }
+        },
+        {
+            image:'./5.png',
+            id: 5,
+            title: "5. بوابة (AND Gate)",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "تصميم دائرة يكون خرجها (**1**) فقط إذا كانت **كل** مدخلاتها (**1**).",
+                    keywords: ["AND", "كل", "فقط", "1"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "دايود عدد 2", 
+                        "مفتاح عدد 2", 
+                        "مقاومة 1k", 
+                        "بطارية 5V", 
+                        "ليد"
+                    ],
+                    keywords: ["دايود", "مفتاح", "مقاومة", "5V"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "توصيل موجبي الدايودين معاً بـ **مقاومة للموجب** (5V).",
+                        "توصيل **سالب** كل دايود بـ **مفتاح للأرضي**.",
+                        "الخرج يؤخذ من نقطة التقاء الدايودات (مع المقاومة)."
+                    ],
+                    keywords: ["موجب", "دايود", "سالب", "مفتاح", "خرج"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "إذا اتصل **أي مفتاح بالأرضي** (**0**)، يسحب الجهد عبر الدايود ويصبح الخرج **0**. **فقط عند ضغط المفتاحين معاً** (**1، 1**) لا يمر تيار بالدايودات ويرتفع الخرج لـ **1**. هذه الدائرة تستخدم الدايودات (Diode Logic) لتحقيق شرط التوافق."
+                }
+            }
+        },
+        {
+            id: 6,
+            image:'./6.png',
+            title: "6. بوابة (OR Gate)",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "تصميم دائرة يكون خرجها (**1**) إذا كان **أي من** مدخلاتها (**1**).",
+                    keywords: ["OR", "أو", "أي من", "1"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "دايود عدد 2", 
+                        "مفتاح عدد 2", 
+                        "مقاومة 1k", 
+                        "بطارية 5V", 
+                        "ليد"
+                    ],
+                    keywords: ["دايود", "مفتاح", "مقاومة"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "توصيل **سالبي الدايودين معاً** (**نقطة الخرج**).",
+                        "توصيل **موجب** كل دايود بـ **مفتاح للمصدر الموجب**.",
+                        "وضع **مقاومة تفريغ** من الخرج للأرضي."
+                    ],
+                    keywords: ["سالب", "خرج", "موجب", "مقاومة تفريغ"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "عند **الضغط على أي مفتاح** (**1**)، يمر الجهد عبر الدايود الموافق للخرج فيضيء الليد. المقاومة الأرضية تضمن عودة الخرج للصفر عند فتح المفاتيح. هذه البوابة تحقق عملية **الجمع المنطقي**."
+                }
+            }
+        },
+        {
+            id: 7,
+            image:'./7.png',
+            title: "7. حساس الظلام (LDR)",
+            sections: {
+                goal: {
+                    title: "🎯 الهدف من التجربة",
+                    text: "تصميم دائرة تعمل في الظلام وتتوقف في الضوء.",
+                    keywords: ["حساس", "ظلام", "ضوء", "تعمل"]
+                },
+                tools: {
+                    title: "🛠️ الأدوات المستخدمة",
+                    list: [
+                        "مقاومة ضوئية (**LDR**)", 
+                        "مقاومة 47k", 
+                        "ترانزستور NPN", 
+                        "ليد", 
+                        "بطارية"
+                    ],
+                    keywords: ["LDR", "47k", "ترانزستور", "مقاومة ضوئية"]
+                },
+                steps: {
+                    title: "⚙️ خطوات التنفيذ",
+                    list: [
+                        "عمل **مقسم جهد** بين LDR والمقاومة 47k.",
+                        "توصيل نقطة المنتصف بـ **قاعدة الترانزستور**.",
+                        "المشع للأرضي، والمجمع لليد."
+                    ],
+                    keywords: ["مقسم جهد", "منتصف", "قاعدة", "مشع", "مجمع"]
+                },
+                notes: {
+                    title: "💡 التفاصيل الإضافية (للحفظ فقط)",
+                    text: "في **الظلام** تزيد مقاومة LDR جداً (مقاومة عالية)، مما يرفع جهد **القاعدة** فيعمل الترانزستور ويضيء الليد. في **الضوء** تقل المقاومة فينطفئ. الدائرة تعمل بشكل **عكسي** لشدة الإضاءة."
+                }
+            }
+        }
+    ];
+
+    let currentExpId = 0;
+    let currentMode = 'study'; 
+    const testableKeys = ['goal', 'tools', 'steps'];
+    const studyKeys = ['goal', 'tools', 'steps', 'notes'];
+    
+    // ---------------------------------------------------------
+    // دالة توحيد الحروف العربية وتجاهل التشكيل (Normalization)
+    // ---------------------------------------------------------
+    function normalizeArabic(text) {
+        if (!text) return "";
+        // إزالة التشكيل
+        text = text.replace(/[\u064b-\u065e]/g, ""); 
+        // توحيد أشكال الألف (أ، إ، آ) إلى (ا)
+        text = text.replace(/[أإآٱٲٳٴٵٶٷٸٹٺ]/g, "ا");
+        // توحيد التاء المربوطة (ة) إلى (ه)
+        text = text.replace(/ة/g, "ه");
+        // توحيد الألف المقصورة (ى) إلى (ي)
+        text = text.replace(/ى/g, "ي");
+        return text;
+    }
+
+    function init() {
+        const list = document.getElementById('expList');
+        experiments.forEach((exp, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'exp-btn';
+            btn.innerText = exp.title;
+            btn.onclick = () => loadExp(index);
+            if(index === 0) btn.classList.add('active');
+            list.appendChild(btn);
+        });
+        loadExp(0);
+    }
+
+    function loadExp(index) {
+        currentExpId = index;
+        const exp = experiments[index];
+        document.getElementById('expTitle').innerText = exp.title;
+        
+        document.querySelectorAll('.exp-btn').forEach((b, i) => {
+            b.classList.toggle('active', i === index);
+        });
+
+        renderContent();
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        renderContent();
+    }
+
+    function renderContent() {
+        const exp = experiments[currentExpId];
+        const container = document.getElementById('contentArea');
+        const checkBtn = document.getElementById('checkBtn');
+        
+        container.innerHTML = ''; 
+
+        const imgDiv = document.createElement('div');
+        imgDiv.className = 'img-card';
+        imgDiv.innerHTML = `<img src="${exp.image}" alt="صورة التجربة" style="max-width:100%; max-height:100%;">`;
+        container.appendChild(imgDiv);
+
+        const keys = currentMode === 'study' ? studyKeys : testableKeys;
+        
+        const typeClasses = {
+            goal: 'card-goal',
+            tools: 'card-tools',
+            steps: 'card-steps',
+            notes: 'card-notes' 
+        };
+
+        keys.forEach(key => {
+            const section = exp.sections[key];
+            const card = document.createElement('div');
+            card.className = `info-card ${typeClasses[key]}`;
+
+            const header = document.createElement('div');
+            header.className = 'card-header';
+            header.innerHTML = section.title;
+
+            const body = document.createElement('div');
+            body.className = 'card-body';
+
+            if (currentMode === 'study') {
+                checkBtn.classList.add('hidden');
+                
+                if (section.list) {
+                    const listTag = (key === 'steps') ? 'ol' : 'ul';
+                    let listHTML = `<${listTag}>`;
+                    section.list.forEach(item => {
+                        listHTML += `<li>${item}</li>`;
+                    });
+                    listHTML += `</${listTag}>`;
+                    body.innerHTML = listHTML;
+                } else if (section.text) { 
+                    body.innerText = section.text;
+                }
+
+            } else { // Test Mode
+                const textarea = document.createElement('textarea');
+                textarea.className = 'test-input';
+                textarea.dataset.section = key;
+                textarea.placeholder = `اكتب ما تتذكره عن ${section.title.split(' ')[1]}...`;
+                body.appendChild(textarea);
+                
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.id = `feedback-${key}`;
+                body.appendChild(feedbackDiv);
+                
+                checkBtn.classList.remove('hidden');
+            }
+
+            card.appendChild(header);
+            card.appendChild(body);
+            container.appendChild(card);
+        });
+    }
+
+    function evaluateAnswers() {
+        const exp = experiments[currentExpId];
+        let totalScore = 0;
+        let sectionCount = 0;
+
+        testableKeys.forEach(key => {
+            sectionCount++;
+            const sectionData = exp.sections[key];
+            const inputElem = document.querySelector(`textarea[data-section="${key}"]`);
+            const feedbackElem = document.getElementById(`feedback-${key}`);
+            
+            if (!inputElem) return;
+
+            const userText = inputElem.value;
+            // 1. تطبيق التوحيد والتحويل للأحرف الصغيرة
+            const normalizedLowerUserText = normalizeArabic(userText).toLowerCase(); 
+            
+            const keywords = sectionData.keywords;
+            let hits = 0;
+            let missed = [];
+
+            // ---------------------------------------------------------
+            // نظام التصحيح القديم المُعدّل (للتجاهل الإملائي)
+            // ---------------------------------------------------------
+            keywords.forEach(word => {
+                // 2. تطبيق التوحيد على الكلمة المفتاحية
+                const normalizedLowerKeyword = normalizeArabic(word).toLowerCase(); 
+                
+                if (normalizedLowerUserText.includes(normalizedLowerKeyword)) {
+                    hits++;
+                } else {
+                    missed.push(word);
+                }
+            });
+
+            // حساب النسبة
+            let percentage = Math.round((hits / keywords.length) * 100);
+            if (userText.length < 5 && percentage === 0) percentage = 0; 
+            
+            totalScore += percentage;
+
+            // عرض النتيجة
+            let badgeClass = percentage > 70 ? 'feedback-good' : 'feedback-bad';
+            let emoji = percentage > 70 ? '✅' : '⚠️';
+            
+            let feedbackHTML = `
+                <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                    <span class="feedback-badge ${badgeClass}">${emoji} الحفظ: ${percentage}%</span>
+                </div>
+            `;
+            
+            if (missed.length > 0) {
+                // تحديد النص النموذجي للقائمة أو النص العادي
+                let correctText = sectionData.list ? sectionData.list.join(' • ') : sectionData.text;
+
+                feedbackHTML += `
+                    <div class="missing-list">
+                        <strong>ناقصك الكلمات/المفاهيم التالية:</strong> ${missed.join('، ')}
+                    </div>
+                    <div style="margin-top:5px; font-size:12px; color:#555;">
+                        <strong>الإجابة النموذجية (نقاط مرجعية):</strong> ${correctText}
+                    </div>
+                `;
+            }
+
+            feedbackElem.innerHTML = feedbackHTML;
+        });
+
+        // النتيجة النهائية
+        const finalAvg = Math.round(totalScore / sectionCount);
+        alert(`نتيجتك النهائية في التجربة: ${finalAvg}%\n${finalAvg > 75 ? 'ممتاز يا بطل! ذاكرة قوية. 💪' : 'محتاج تراجع تاني يا هندسة، ركز على النقاط الناقصة. 🧐'}`);
+    }
+
+    // تشغيل التطبيق
+    init();
+
+</script>
+</body>
+</html>
